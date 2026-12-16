@@ -81,8 +81,21 @@ else
 fi
 
 # Generate the Klipper shell-command include with the detected absolute path.
-sed "s|{panel_dir}|$PANEL_DIR|g" "$PANEL_DIR/klipper/sound-panel-shell.cfg" > "$CONFIG_DIR/sound-panel-shell.cfg"
-cp -n "$PANEL_DIR/klipper/sound-panel.cfg" "$CONFIG_DIR/sound-panel.cfg"
+if [[ -e "$CONFIG_DIR/sound-panel-shell.cfg" || -e "$CONFIG_DIR/sound-panel.cfg" ]]; then
+  echo "A sound-panel Klipper include already exists in $CONFIG_DIR; refusing to overwrite it." >&2
+  exit 1
+fi
+python3 - "$PANEL_DIR/klipper/sound-panel-shell.cfg" "$CONFIG_DIR/sound-panel-shell.cfg" "$PANEL_DIR" <<'PYCFG'
+from pathlib import Path
+import sys
+source, destination, panel_dir = map(Path, sys.argv[1:])
+text = source.read_text(encoding="utf-8")
+text = text.replace("@SOUND_PANEL_DIR@", str(panel_dir))
+if "@SOUND_PANEL_DIR@" in text:
+    raise SystemExit("Unresolved sound-panel path placeholder")
+destination.write_text(text, encoding="utf-8")
+PYCFG
+cp "$PANEL_DIR/klipper/sound-panel.cfg" "$CONFIG_DIR/sound-panel.cfg"
 # Keep the runtime include local to the Klipper config directory.
 if ! grep -Fxq '[include sound-panel.cfg]' "$PRINTER_CFG"; then
   if grep -Eq '^\[gcode_macro SOUND_(TEST|COMPLETE|ERROR|VOLUME|MUTE|UNMUTE|STATUS)\]' "$PRINTER_CFG"; then

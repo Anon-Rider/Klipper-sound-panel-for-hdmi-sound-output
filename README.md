@@ -110,4 +110,6 @@ part of this panel installer yet.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+This project is licensed under the **PolyForm Noncommercial License 1.0.0**. You may use, modify, and redistribute it for permitted noncommercial purposes, provided you preserve the required copyright and license notices. Commercial use is not permitted without separate permission. See [LICENSE](LICENSE) for the full terms.
+
+This is source-available software, not an OSI-approved open-source license.
