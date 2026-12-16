@@ -1,0 +1,2 @@
+# ALSA output device. Find available devices with: aplay -L
+ALSA_DEVICE=hdmi:CARD=vc4hdmi1,DEV=0
